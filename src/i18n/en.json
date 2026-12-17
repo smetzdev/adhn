@@ -39,7 +39,7 @@
   "markRead": "Mark as read",
   "markUnread": "Mark as unread",
   "done.title": "You're done ✅",
-  "done.text": "That was the top {n}. New posts arrive every 6 hours.",
+  "done.text": "That was the top {n}. New posts arrive twice a day.",
   "focus.start": "Focus mode",
   "focus.prev": "Previous",
   "focus.next": "Next",
@@ -65,6 +65,6 @@
   "about.good": "Good to know",
   "about.good.1": "The summaries are written by AI and can contain mistakes. When in doubt, read the original.",
   "about.good.2": "ADHN is an unofficial open source project and not affiliated with Hacker News or Y Combinator. To vote or comment, you need an account on Hacker News itself.",
-  "about.good.3": "The page is updated every 6 hours.",
+  "about.good.3": "The page is updated twice a day, at noon and midnight (German time).",
   "about.cta": "Go to the top posts →"
 }

@@ -6,7 +6,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { locales } from '../i18n.config.mjs';
 import { fetchArticle } from './lib/article.mjs';
-import { MODEL, RateLimitError, summarize } from './lib/groq.mjs';
+import { MODELS, RateLimitError, summarize } from './lib/groq.mjs';
 import { getItem, getStoryIds, getThreadStats, getTopComments, isAlive, isLively } from './lib/hn.mjs';
 import { countWords, htmlToText, readingMinutes } from './lib/text.mjs';
 
@@ -102,10 +102,11 @@ for (let rank = 0; rank < LIMIT; rank++) {
 if (!process.env.GROQ_API_KEY) {
   console.warn('GROQ_API_KEY is not set: skipping summaries.');
 } else {
-  console.log(`Summarizing up to ${queue.length} stories with ${MODEL}…`);
+  const models = [...MODELS];
+  console.log(`Summarizing up to ${queue.length} stories with ${models.join(', ')}…`);
   let done = 0;
   for (const item of queue) {
-    if (Date.now() - startedAt > BUDGET_MS) break;
+    if (Date.now() - startedAt > BUDGET_MS || models.length === 0) break;
     const hasComments = (item.descendants ?? 0) > 0;
     const [{ content, minutes }, comments, stats] = await Promise.all([
       readContent(item),
@@ -115,16 +116,26 @@ if (!process.env.GROQ_API_KEY) {
     const story = toStory(item);
 
     let result = null;
-    while (!result) {
+    let model = models[0];
+    let failures = 0;
+    while (!result && model) {
       try {
-        result = await summarize({ story, content, comments }, locales);
+        result = await summarize({ story, content, comments }, locales, model);
       } catch (err) {
-        if (err instanceof RateLimitError) {
+        if (err instanceof RateLimitError && err.daily) {
+          console.log(`  daily limit of ${model} reached`);
+          models.shift();
+          model = models[0];
+          if (model) console.log(`  switching to ${model}`);
+        } else if (err instanceof RateLimitError) {
           if (Date.now() - startedAt + err.waitSeconds * 1000 > BUDGET_MS) break;
           console.log(`  rate limited, waiting ${err.waitSeconds}s`);
           await sleep(err.waitSeconds * 1000);
+        } else if (++failures < 2) {
+          // Smaller models sometimes produce invalid JSON; one more try usually works.
+          console.warn(`  ${item.id} failed, retrying: ${err.message.slice(0, 120)}`);
         } else {
-          console.warn(`  ${item.id} failed: ${err.message}`);
+          console.warn(`  ${item.id} failed: ${err.message.slice(0, 120)}`);
           break;
         }
       }
@@ -139,13 +150,14 @@ if (!process.env.GROQ_API_KEY) {
       thread: stats,
       readingMinutes: minutes ?? cache[item.id]?.readingMinutes ?? null,
       comments: item.descendants ?? 0,
-      model: MODEL,
+      model,
       updatedAt: new Date().toISOString(),
     };
     done++;
     console.log(`  ✓ ${item.title}`);
   }
-  console.log(`Summarized ${done} of ${queue.length} (rest follows in the next run).`);
+  console.log(`Summarized ${done} of ${queue.length}.`);
+  if (models.length === 0) console.log('All models reached their daily limit; the rest follows in the next run.');
 }
 
 // 3. Forget posts that left the feed more than a week ago.

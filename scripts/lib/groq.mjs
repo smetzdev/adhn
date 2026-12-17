@@ -2,12 +2,20 @@
 import { topics } from '../../topics.config.mjs';
 
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
-export const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+
+// Models in order of preference. On Groq's free tier every model has its own daily
+// request limit, so when the first one is used up, the next one takes over.
+export const MODELS = (process.env.GROQ_MODELS || 'openai/gpt-oss-120b,openai/gpt-oss-20b')
+  .split(',')
+  .map((m) => m.trim())
+  .filter(Boolean);
 
 export class RateLimitError extends Error {
-  constructor(waitSeconds) {
-    super(`Rate limited, retry in ${waitSeconds}s`);
+  /** daily = the model's daily quota is used up (switch model), otherwise wait a bit. */
+  constructor(waitSeconds, daily) {
+    super(daily ? 'Daily limit reached' : `Rate limited, retry in ${waitSeconds}s`);
     this.waitSeconds = waitSeconds;
+    this.daily = daily;
   }
 }
 
@@ -66,7 +74,7 @@ function userPrompt({ story, content, comments }) {
 }
 
 /** Returns { topic, summary, discussion, worth }. Throws RateLimitError on HTTP 429. */
-export async function summarize(input, locales) {
+export async function summarize(input, locales, model) {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: {
@@ -74,7 +82,7 @@ export async function summarize(input, locales) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       reasoning_effort: 'low',
       max_completion_tokens: 1500,
       messages: [
@@ -90,7 +98,9 @@ export async function summarize(input, locales) {
   });
 
   if (res.status === 429) {
-    throw new RateLimitError(Number(res.headers.get('retry-after')) || 20);
+    const wait = Number(res.headers.get('retry-after')) || 20;
+    const daily = res.headers.get('x-ratelimit-remaining-requests') === '0' || wait > 120;
+    throw new RateLimitError(wait, daily);
   }
   const body = await res.json();
   if (!res.ok) throw new Error(body.error?.message ?? `HTTP ${res.status}`);
