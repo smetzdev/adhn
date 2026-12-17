@@ -1,31 +1,57 @@
-// Fetches the current Hacker News stories and writes them to data/feed.json.
-// Runs before every build (locally and in the GitHub Action).
-import { mkdir, writeFile } from 'node:fs/promises';
+// Fetches the current Hacker News stories, adds AI summaries via Groq
+// and writes everything to data/feed.json. Runs before every build.
+//
+// Summaries are cached in data/cache.json, so each post is only sent to Groq once
+// (and again when its discussion has grown a lot).
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { locales } from '../i18n.config.mjs';
+import { fetchArticle } from './lib/article.mjs';
+import { MODEL, RateLimitError, summarize } from './lib/groq.mjs';
+import { getItem, getStoryIds, getTopComments, isAlive } from './lib/hn.mjs';
+import { countWords, htmlToText, readingMinutes } from './lib/text.mjs';
 
-const API = 'https://hacker-news.firebaseio.com/v0';
 const LIMIT = 25;
 const SECTIONS = { top: 'topstories', ask: 'askstories', show: 'showstories' };
+const CACHE_FILE = 'data/cache.json';
+const MAX_CONTENT_CHARS = 6000;
+// Stop asking Groq after this many seconds; the next run continues.
+const BUDGET_MS = Number(process.env.SUMMARY_BUDGET_SECONDS ?? 600) * 1000;
+const HOUR = 3600_000;
 
-async function getJson(path, tries = 3) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const res = await fetch(`${API}/${path}.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (err) {
-      if (attempt >= tries) throw new Error(`Failed to fetch ${path}: ${err.message}`);
-      await new Promise((r) => setTimeout(r, 500 * attempt));
-    }
+const startedAt = Date.now();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function loadCache() {
+  try {
+    return JSON.parse(await readFile(CACHE_FILE, 'utf8'));
+  } catch {
+    return {};
   }
 }
 
-const itemCache = new Map();
-function getItem(id) {
-  if (!itemCache.has(id)) itemCache.set(id, getJson(`item/${id}`).catch(() => null));
-  return itemCache.get(id);
+function needsSummary(entry, item) {
+  if (!entry) return true;
+  if (locales.some((l) => !entry.summary?.[l])) return true;
+  const age = Date.now() - Date.parse(entry.updatedAt);
+  const comments = item.descendants ?? 0;
+  if (!entry.discussion && comments >= 5 && age > HOUR) return true;
+  return comments >= Math.max(entry.comments * 1.5, entry.comments + 25) && age > 2 * HOUR;
 }
 
-function toStory(item) {
+async function readContent(item) {
+  if (item.url) {
+    const article = await fetchArticle(item.url);
+    if (!article) return { content: null, minutes: null };
+    return { content: article.text.slice(0, MAX_CONTENT_CHARS), minutes: readingMinutes(article.words) };
+  }
+  if (item.text) {
+    const text = htmlToText(item.text);
+    return { content: text.slice(0, MAX_CONTENT_CHARS), minutes: readingMinutes(countWords(text)) };
+  }
+  return { content: null, minutes: null };
+}
+
+function toStory(item, entry) {
   let domain = null;
   if (item.url) {
     try {
@@ -42,24 +68,90 @@ function toStory(item) {
     time: item.time,
     comments: item.descendants ?? 0,
     hnUrl: `https://news.ycombinator.com/item?id=${item.id}`,
+    topic: entry?.topic ?? null,
+    summary: entry?.summary ?? null,
+    discussion: entry?.discussion ?? null,
+    worth: entry?.worth ?? null,
+    readingMinutes: entry?.readingMinutes ?? null,
   };
 }
 
-const sections = {};
+// 1. Fetch the stories of every section.
+const sectionItems = {};
 for (const [name, endpoint] of Object.entries(SECTIONS)) {
-  // Fetch a few extra ids, because some items may be deleted or dead.
-  const ids = (await getJson(endpoint)).slice(0, LIMIT + 10);
+  // A few extra ids, because some items may be deleted or dead.
+  const ids = (await getStoryIds(endpoint)).slice(0, LIMIT + 10);
   const items = await Promise.all(ids.map(getItem));
-  sections[name] = items
-    .filter((it) => it && !it.deleted && !it.dead && it.title)
-    .slice(0, LIMIT)
-    .map(toStory);
-  console.log(`${name}: ${sections[name].length} stories`);
+  sectionItems[name] = items.filter((it) => isAlive(it) && it.title).slice(0, LIMIT);
+  console.log(`${name}: ${sectionItems[name].length} stories`);
 }
 
-await mkdir('data', { recursive: true });
-await writeFile(
-  'data/feed.json',
-  JSON.stringify({ updatedAt: new Date().toISOString(), sections }, null, 2),
+// 2. Summarize new posts, best-ranked first across all sections.
+const cache = await loadCache();
+const queue = [];
+const seen = new Set();
+for (let rank = 0; rank < LIMIT; rank++) {
+  for (const items of Object.values(sectionItems)) {
+    const item = items[rank];
+    if (!item || seen.has(item.id)) continue;
+    seen.add(item.id);
+    if (needsSummary(cache[item.id], item)) queue.push(item);
+  }
+}
+
+if (!process.env.GROQ_API_KEY) {
+  console.warn('GROQ_API_KEY is not set: skipping summaries.');
+} else {
+  console.log(`Summarizing up to ${queue.length} stories with ${MODEL}…`);
+  let done = 0;
+  for (const item of queue) {
+    if (Date.now() - startedAt > BUDGET_MS) break;
+    const [{ content, minutes }, comments] = await Promise.all([
+      readContent(item),
+      (item.descendants ?? 0) > 0 ? getTopComments(item) : '',
+    ]);
+    const story = toStory(item);
+
+    let result = null;
+    while (!result) {
+      try {
+        result = await summarize({ story, content, comments }, locales);
+      } catch (err) {
+        if (err instanceof RateLimitError) {
+          if (Date.now() - startedAt + err.waitSeconds * 1000 > BUDGET_MS) break;
+          console.log(`  rate limited, waiting ${err.waitSeconds}s`);
+          await sleep(err.waitSeconds * 1000);
+        } else {
+          console.warn(`  ${item.id} failed: ${err.message}`);
+          break;
+        }
+      }
+    }
+    if (!result) continue;
+
+    cache[item.id] = {
+      ...result,
+      readingMinutes: minutes ?? cache[item.id]?.readingMinutes ?? null,
+      comments: item.descendants ?? 0,
+      model: MODEL,
+      updatedAt: new Date().toISOString(),
+    };
+    done++;
+    console.log(`  ✓ ${item.title}`);
+  }
+  console.log(`Summarized ${done} of ${queue.length} (rest follows in the next run).`);
+}
+
+// 3. Forget posts that left the feed more than a week ago.
+for (const [id, entry] of Object.entries(cache)) {
+  if (!seen.has(Number(id)) && Date.now() - Date.parse(entry.updatedAt) > 7 * 24 * HOUR) delete cache[id];
+}
+
+// 4. Write the feed for the Astro build.
+const sections = Object.fromEntries(
+  Object.entries(sectionItems).map(([name, items]) => [name, items.map((it) => toStory(it, cache[it.id]))]),
 );
+await mkdir('data', { recursive: true });
+await writeFile(CACHE_FILE, JSON.stringify(cache));
+await writeFile('data/feed.json', JSON.stringify({ updatedAt: new Date().toISOString(), sections }, null, 2));
 console.log('Wrote data/feed.json');

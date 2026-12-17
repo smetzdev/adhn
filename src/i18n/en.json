@@ -17,5 +17,18 @@
   "updated": "Updated",
   "language": "Language",
   "disclaimer": "Unofficial reader. Not affiliated with Hacker News or Y Combinator.",
-  "source": "Source code"
+  "source": "Source code",
+  "topic.ai": "AI",
+  "topic.programming": "Programming",
+  "topic.security": "Security",
+  "topic.science": "Science",
+  "topic.hardware": "Hardware",
+  "topic.business": "Business",
+  "topic.society": "Society",
+  "topic.other": "Other",
+  "readingTime": "{n} min read",
+  "discussion": "What the community thinks",
+  "worth.high": "Worth reading the comments",
+  "openArticle": "Open article",
+  "openDiscussion": "Comments on HN"
 }

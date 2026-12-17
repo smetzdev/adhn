@@ -8,6 +8,16 @@
   --muted: #6b665f;
   --border: #e9e5df;
   --radius: 14px;
+  /* Muted topic colors, so the HN orange stays the strongest accent. */
+  --topic-ai: #ece4f7;
+  --topic-programming: #e1edf7;
+  --topic-security: #f7e1e1;
+  --topic-science: #e0f1ea;
+  --topic-hardware: #ebe8e1;
+  --topic-business: #f6efd9;
+  --topic-society: #f2e3ee;
+  --topic-other: #ececec;
+  --topic-text: #3d3a35;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
 }
@@ -21,6 +31,15 @@
     --text: #ece9e4;
     --muted: #a19b92;
     --border: #2f2d2a;
+    --topic-ai: #352d45;
+    --topic-programming: #233444;
+    --topic-security: #462a2a;
+    --topic-science: #213a30;
+    --topic-hardware: #36332c;
+    --topic-business: #3d3520;
+    --topic-society: #3f2939;
+    --topic-other: #2f2f2f;
+    --topic-text: #e4e0da;
   }
 }
 
@@ -198,6 +217,71 @@ main,
   padding: 2rem;
   text-align: center;
   color: var(--muted);
+}
+
+/* Card details */
+.card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.tag {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  color: var(--topic-text);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+}
+
+.topic-ai { background: var(--topic-ai); }
+.topic-programming { background: var(--topic-programming); }
+.topic-security { background: var(--topic-security); }
+.topic-science { background: var(--topic-science); }
+.topic-hardware { background: var(--topic-hardware); }
+.topic-business { background: var(--topic-business); }
+.topic-society { background: var(--topic-society); }
+.topic-other { background: var(--topic-other); }
+
+.summary {
+  margin: 0.6rem 0 0;
+}
+
+.discussion {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 0.9375rem;
+}
+
+.discussion summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.discussion summary:hover {
+  color: var(--text);
+}
+
+.discussion p {
+  margin: 0.5rem 0 0.15rem;
+}
+
+.worth {
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--orange-soft);
+  color: var(--orange);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 /* Footer */

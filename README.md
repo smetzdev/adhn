@@ -7,10 +7,22 @@ Not affiliated with Hacker News or Y Combinator.
 ## How it works
 
 A GitHub Action runs every 30 minutes. It fetches the top stories from the
-[official HN API](https://github.com/HackerNews/API), builds a static
+[official HN API](https://github.com/HackerNews/API), reads each linked article
+and the top comments, and asks [Groq](https://groq.com) for a one-sentence summary,
+a topic and a short summary of the discussion, in every supported language.
+Summaries are cached, so each post is only summarized once. Then it builds a static
 [Astro](https://astro.build) site and deploys it to GitHub Pages.
 
+The Action needs a repository secret `GROQ_API_KEY`. Without it, the site works
+without summaries. Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`).
+
 ## Development
+
+Put your Groq key into `.env` (never committed):
+
+```
+GROQ_API_KEY=...
+```
 
 ```sh
 npm install

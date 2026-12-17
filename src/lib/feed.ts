@@ -14,6 +14,16 @@ export interface Story {
   time: number;
   comments: number;
   hnUrl: string;
+  topic: string | null;
+  summary: Record<string, string> | null;
+  discussion: Record<string, string> | null;
+  worth: 'high' | 'medium' | 'low' | null;
+  readingMinutes: number | null;
+}
+
+/** Picks the text for a language, falling back to English. */
+export function localized(texts: Record<string, string> | null, lang: string) {
+  return texts?.[lang] ?? texts?.en ?? null;
 }
 
 export interface Feed {

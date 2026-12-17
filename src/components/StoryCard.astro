@@ -1,6 +1,6 @@
 ---
 import { useT } from '../i18n';
-import type { Story } from '../lib/feed';
+import { localized, type Story } from '../lib/feed';
 
 interface Props {
   story: Story;
@@ -12,15 +12,37 @@ const { story, rank, lang } = Astro.props;
 const t = useT(lang);
 const link = story.url ?? story.hnUrl;
 const posted = new Date(story.time * 1000).toISOString();
+const summary = localized(story.summary, lang);
+const discussion = localized(story.discussion, lang);
 ---
 
 <li class="card">
   <span class="rank" aria-hidden="true">{rank}</span>
   <div class="card-body">
+    {
+      (story.topic || story.readingMinutes) && (
+        <p class="card-top">
+          {story.topic && <span class={`tag topic-${story.topic}`}>{t(`topic.${story.topic}`)}</span>}
+          {story.readingMinutes && <span>{t('readingTime', { n: story.readingMinutes })}</span>}
+        </p>
+      )
+    }
     <h2 class="card-title">
       <a href={link} rel="noopener">{story.title}</a>
     </h2>
     {story.domain && <p class="domain">{story.domain}</p>}
+    {summary && <p class="summary">{summary}</p>}
+    {
+      discussion && (
+        <details class="discussion">
+          <summary>
+            {t('discussion')}
+            {story.worth === 'high' && <span class="worth">{t('worth.high')}</span>}
+          </summary>
+          <p>{discussion}</p>
+        </details>
+      )
+    }
     <p class="meta">
       <span>{t('points', { n: story.score })}</span>
       <a href={story.hnUrl} rel="noopener">{t('comments', { n: story.comments })}</a>

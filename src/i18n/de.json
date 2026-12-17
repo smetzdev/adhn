@@ -17,5 +17,18 @@
   "updated": "Aktualisiert",
   "language": "Sprache",
   "disclaimer": "Inoffizieller Reader. Nicht verbunden mit Hacker News oder Y Combinator.",
-  "source": "Quellcode"
+  "source": "Quellcode",
+  "topic.ai": "KI",
+  "topic.programming": "Programmierung",
+  "topic.security": "Sicherheit",
+  "topic.science": "Wissenschaft",
+  "topic.hardware": "Hardware",
+  "topic.business": "Business",
+  "topic.society": "Gesellschaft",
+  "topic.other": "Sonstiges",
+  "readingTime": "{n} Min. Lesezeit",
+  "discussion": "So sieht die Community das",
+  "worth.high": "Kommentare lohnen sich",
+  "openArticle": "Artikel öffnen",
+  "openDiscussion": "Kommentare auf HN"
 }

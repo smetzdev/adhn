@@ -6,14 +6,16 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "feed": "node scripts/update-feed.mjs",
+    "feed": "node --env-file-if-exists=.env scripts/update-feed.mjs",
     "dev": "npm run feed && astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "@mozilla/readability": "^0.6.0",
+    "astro": "^7.5.2",
+    "linkedom": "^0.18.15"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
