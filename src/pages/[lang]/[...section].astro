@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import StoryCard from '../../components/StoryCard.astro';
 import { locales } from '../../../i18n.config.mjs';
+import { topics } from '../../../topics.config.mjs';
 import { useT } from '../../i18n';
 import { loadFeed, SECTIONS, type Section } from '../../lib/feed';
 
@@ -14,24 +15,97 @@ export function getStaticPaths() {
   );
 }
 
+const COUNTS = [10, 15, 25];
+const DEFAULT_COUNT = 10;
+
 const lang = Astro.params.lang!;
 const section = Astro.props.section as Section;
 const t = useT(lang);
 const feed = loadFeed();
 const stories = feed.sections[section] ?? [];
+const presentTopics = topics.filter((topic) => stories.some((s) => s.topic === topic));
+
+// Texts the browser script needs (with {placeholders} left in).
+const strings = Object.fromEntries(
+  [
+    'progress',
+    'markRead',
+    'markUnread',
+    'done.text',
+    'filter.empty',
+  ].map((key) => [key, t(key)]),
+);
 ---
 
 <Base lang={lang} section={section} updatedAt={feed.updatedAt}>
   <p class="intro">{t(`intro.${section}`)}</p>
+
   {
     stories.length > 0 ? (
-      <ol class="stories">
-        {stories.map((story, i) => (
-          <StoryCard story={story} rank={i + 1} lang={lang} />
-        ))}
-      </ol>
+      <>
+        <div class="controls">
+          <div class="controls-row">
+            <div class="segmented" role="group" aria-label={t('controls.count')}>
+              {COUNTS.map((n) => (
+                <button type="button" data-count={n} aria-pressed={n === DEFAULT_COUNT ? 'true' : 'false'}>
+                  Top {n}
+                </button>
+              ))}
+            </div>
+            <button type="button" class="focus-start">
+              {t('focus.start')}
+            </button>
+          </div>
+
+          {presentTopics.length > 1 && (
+            <div class="chips" role="group" aria-label={t('controls.topic')}>
+              <button type="button" class="chip" data-topic="" aria-pressed="true">
+                {t('filter.all')}
+              </button>
+              {presentTopics.map((topic) => (
+                <button type="button" class={`chip topic-${topic}`} data-topic={topic} aria-pressed="false">
+                  {t(`topic.${topic}`)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="progress" aria-live="polite">
+            <span class="progress-text">{t('progress', { read: 0, total: Math.min(DEFAULT_COUNT, stories.length) })}</span>
+            <span class="progress-bar" aria-hidden="true"><span></span></span>
+          </div>
+        </div>
+
+        <ol class="stories">
+          {stories.map((story, i) => (
+            <StoryCard story={story} rank={i + 1} lang={lang} hidden={i >= DEFAULT_COUNT} />
+          ))}
+        </ol>
+
+        <p class="filter-empty" hidden></p>
+
+        <section class="done">
+          <h2>{t('done.title')}</h2>
+          <p class="done-text">{t('done.text', { n: DEFAULT_COUNT })}</p>
+        </section>
+
+        <nav class="focus-bar" hidden aria-label={t('focus.start')}>
+          <button type="button" class="focus-prev" aria-label={t('focus.prev')}>← <span class="focus-label">{t('focus.prev')}</span></button>
+          <span class="focus-count" aria-live="polite"></span>
+          <button type="button" class="focus-next">{t('focus.next')} →</button>
+          <button type="button" class="focus-close" aria-label={t('focus.close')} title={t('focus.close')}>✕</button>
+          <span class="focus-hint">{t('focus.hint')}</span>
+        </nav>
+
+        <script type="application/json" id="adhn-strings" set:html={JSON.stringify(strings)} />
+      </>
     ) : (
       <p class="empty">{t('empty')}</p>
     )
   }
 </Base>
+
+<script>
+  import { initFeed } from '../../scripts/feed';
+  initFeed();
+</script>

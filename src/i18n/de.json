@@ -30,5 +30,19 @@
   "discussion": "So sieht die Community das",
   "worth.high": "Kommentare lohnen sich",
   "openArticle": "Artikel öffnen",
-  "openDiscussion": "Kommentare auf HN"
+  "openDiscussion": "Kommentare auf HN",
+  "controls.count": "Wie viele Posts",
+  "controls.topic": "Nach Thema filtern",
+  "filter.all": "Alle",
+  "filter.empty": "Keine Posts zu diesem Thema in den Top {n}.",
+  "progress": "{read} von {total} gelesen",
+  "markRead": "Als gelesen markieren",
+  "markUnread": "Als ungelesen markieren",
+  "done.title": "Du bist durch ✅",
+  "done.text": "Das waren die Top {n}. Neue Posts gibt es alle 30 Minuten.",
+  "focus.start": "Fokus-Modus",
+  "focus.prev": "Zurück",
+  "focus.next": "Weiter",
+  "focus.close": "Fokus-Modus beenden",
+  "focus.hint": "Pfeiltasten oder Wischen"
 }

@@ -6,9 +6,10 @@ interface Props {
   story: Story;
   rank: number;
   lang: string;
+  hidden?: boolean;
 }
 
-const { story, rank, lang } = Astro.props;
+const { story, rank, lang, hidden = false } = Astro.props;
 const t = useT(lang);
 const link = story.url ?? story.hnUrl;
 const posted = new Date(story.time * 1000).toISOString();
@@ -16,7 +17,7 @@ const summary = localized(story.summary, lang);
 const discussion = localized(story.discussion, lang);
 ---
 
-<li class="card">
+<li class="card" data-id={story.id} data-topic={story.topic ?? undefined} hidden={hidden}>
   <span class="rank" aria-hidden="true">{rank}</span>
   <div class="card-body">
     {
@@ -28,7 +29,7 @@ const discussion = localized(story.discussion, lang);
       )
     }
     <h2 class="card-title">
-      <a href={link} rel="noopener">{story.title}</a>
+      <a href={link} rel="noopener" data-marks-read>{story.title}</a>
     </h2>
     {story.domain && <p class="domain">{story.domain}</p>}
     {summary && <p class="summary">{summary}</p>}
@@ -45,9 +46,15 @@ const discussion = localized(story.discussion, lang);
     }
     <p class="meta">
       <span>{t('points', { n: story.score })}</span>
-      <a href={story.hnUrl} rel="noopener">{t('comments', { n: story.comments })}</a>
+      <a href={story.hnUrl} rel="noopener" data-marks-read>{t('comments', { n: story.comments })}</a>
       <span>{t('by', { user: story.by })}</span>
       <time datetime={posted} data-relative>{posted.slice(0, 10)}</time>
     </p>
   </div>
+  <button class="read-toggle" type="button" aria-pressed="false" aria-label={t('markRead')} title={t('markRead')}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+      ><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+      ></path></svg
+    >
+  </button>
 </li>

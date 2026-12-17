@@ -30,5 +30,19 @@
   "discussion": "What the community thinks",
   "worth.high": "Worth reading the comments",
   "openArticle": "Open article",
-  "openDiscussion": "Comments on HN"
+  "openDiscussion": "Comments on HN",
+  "controls.count": "How many posts",
+  "controls.topic": "Filter by topic",
+  "filter.all": "All",
+  "filter.empty": "No posts about this topic in the top {n}.",
+  "progress": "{read} of {total} read",
+  "markRead": "Mark as read",
+  "markUnread": "Mark as unread",
+  "done.title": "You're done ✅",
+  "done.text": "That was the top {n}. New posts arrive every 30 minutes.",
+  "focus.start": "Focus mode",
+  "focus.prev": "Previous",
+  "focus.next": "Next",
+  "focus.close": "Exit focus mode",
+  "focus.hint": "Arrow keys or swipe"
 }

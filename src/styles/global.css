@@ -63,6 +63,21 @@ a {
   color: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
 :focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 3px;
@@ -282,6 +297,283 @@ main,
   color: var(--orange);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+/* Controls */
+.controls {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.segmented button {
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.focus-start {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--orange);
+  border-radius: 999px;
+  background: var(--orange-soft);
+  color: var(--orange);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  padding: 0.25rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--topic-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.chip[data-topic=''] {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-bar > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--orange);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+/* Read state */
+.read-toggle {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.35rem -0.4rem 0 0;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: none;
+  color: var(--border);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.read-toggle:hover {
+  color: var(--muted);
+  border-color: var(--muted);
+}
+
+.read-toggle[aria-pressed='true'] {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+
+.card-body {
+  flex: 1;
+}
+
+.card.is-read .card-body,
+.card.is-read .rank {
+  opacity: 0.45;
+}
+
+.card.is-read .summary,
+.card.is-read .discussion {
+  display: none;
+}
+
+/* Done */
+.filter-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.done {
+  margin-top: 1.5rem;
+  padding: 1.75rem 1.25rem;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.done h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.done p {
+  margin: 0;
+  color: var(--muted);
+}
+
+body.all-read .done {
+  border-style: solid;
+  border-color: var(--orange);
+  background: var(--orange-soft);
+}
+
+/* Focus mode: one post at a time */
+body.focus .site-header,
+body.focus .intro,
+body.focus .controls,
+body.focus .site-footer,
+body.focus .done,
+body.focus .filter-empty,
+body.focus .card:not(.current) {
+  display: none;
+}
+
+body.focus main {
+  padding-top: 2rem;
+  padding-bottom: 8rem;
+}
+
+body.focus .card.current {
+  padding: 1.75rem 1.5rem;
+  font-size: 1.1rem;
+}
+
+body.focus .rank {
+  display: none;
+}
+
+body.focus .card.current .card-title {
+  font-size: 1.4rem;
+}
+
+body.focus .card.is-read .card-body {
+  opacity: 1;
+}
+
+body.focus .card.is-read .summary,
+body.focus .card.is-read .discussion {
+  display: block;
+}
+
+body.focus.focus-done .stories {
+  display: none;
+}
+
+body.focus.focus-done .done {
+  display: block;
+}
+
+.focus-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.focus-bar button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.focus-bar .focus-next {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+
+.focus-count {
+  min-width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.focus-hint {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .focus-hint,
+  .focus-label {
+    display: none;
+  }
+  .focus-bar {
+    gap: 0.5rem;
+  }
+  body.focus main {
+    padding-top: 1rem;
+  }
+  body.focus .card.current {
+    padding: 1.25rem 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
 
 /* Footer */
