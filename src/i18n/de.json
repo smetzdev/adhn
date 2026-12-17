@@ -1,0 +1,21 @@
+{
+  "languageName": "Deutsch",
+  "tagline": "Hacker News, ruhig und übersichtlich",
+  "nav.label": "Bereiche",
+  "section.top": "Top",
+  "section.ask": "Ask HN",
+  "section.show": "Show HN",
+  "intro.top": "Die meistgewählten Links gerade.",
+  "intro.ask": "Fragen, die Leute an die Community stellen.",
+  "intro.show": "Leute zeigen Projekte, die sie gebaut haben.",
+  "points_one": "{n} Punkt",
+  "points_other": "{n} Punkte",
+  "comments_one": "{n} Kommentar",
+  "comments_other": "{n} Kommentare",
+  "by": "von {user}",
+  "empty": "Gerade sind keine Posts verfügbar.",
+  "updated": "Aktualisiert",
+  "language": "Sprache",
+  "disclaimer": "Inoffizieller Reader. Nicht verbunden mit Hacker News oder Y Combinator.",
+  "source": "Quellcode"
+}

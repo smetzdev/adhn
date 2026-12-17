@@ -1,0 +1,28 @@
+---
+// Sends visitors to their browser language, or the default language.
+import { locales, defaultLocale } from '../../i18n.config.mjs';
+import { languageName } from '../i18n';
+import { url } from '../lib/feed';
+
+const base = url();
+---
+
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADHN</title>
+    <script is:inline define:vars={{ locales, defaultLocale, base }}>
+      const preferred = navigator.languages
+        .map((l) => l.slice(0, 2).toLowerCase())
+        .find((l) => locales.includes(l));
+      location.replace(`${base}${preferred ?? defaultLocale}/`);
+    </script>
+  </head>
+  <body>
+    <ul>
+      {locales.map((l) => <li><a href={url(`${l}/`)}>{languageName(l)}</a></li>)}
+    </ul>
+  </body>
+</html>

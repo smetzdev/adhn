@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import { locales } from '../../../i18n.config.mjs';
+import { useT } from '../../i18n';
+import { loadFeed, SECTIONS, type Section } from '../../lib/feed';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    SECTIONS.map((section) => ({
+      params: { lang, section: section === 'top' ? undefined : section },
+      props: { section },
+    })),
+  );
+}
+
+const lang = Astro.params.lang!;
+const section = Astro.props.section as Section;
+const t = useT(lang);
+const feed = loadFeed();
+const stories = feed.sections[section] ?? [];
+---
+
+<Base lang={lang} section={section} updatedAt={feed.updatedAt}>
+  <p class="intro">{t(`intro.${section}`)}</p>
+  {
+    stories.length > 0 ? (
+      <ol class="stories">
+        {stories.map((story, i) => (
+          <StoryCard story={story} rank={i + 1} lang={lang} />
+        ))}
+      </ol>
+    ) : (
+      <p class="empty">{t('empty')}</p>
+    )
+  }
+</Base>

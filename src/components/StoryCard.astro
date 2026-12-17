@@ -1,0 +1,31 @@
+---
+import { useT } from '../i18n';
+import type { Story } from '../lib/feed';
+
+interface Props {
+  story: Story;
+  rank: number;
+  lang: string;
+}
+
+const { story, rank, lang } = Astro.props;
+const t = useT(lang);
+const link = story.url ?? story.hnUrl;
+const posted = new Date(story.time * 1000).toISOString();
+---
+
+<li class="card">
+  <span class="rank" aria-hidden="true">{rank}</span>
+  <div class="card-body">
+    <h2 class="card-title">
+      <a href={link} rel="noopener">{story.title}</a>
+    </h2>
+    {story.domain && <p class="domain">{story.domain}</p>}
+    <p class="meta">
+      <span>{t('points', { n: story.score })}</span>
+      <a href={story.hnUrl} rel="noopener">{t('comments', { n: story.comments })}</a>
+      <span>{t('by', { user: story.by })}</span>
+      <time datetime={posted} data-relative>{posted.slice(0, 10)}</time>
+    </p>
+  </div>
+</li>

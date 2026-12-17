@@ -1,0 +1,21 @@
+{
+  "languageName": "English",
+  "tagline": "Hacker News, calm and clear",
+  "nav.label": "Sections",
+  "section.top": "Top",
+  "section.ask": "Ask HN",
+  "section.show": "Show HN",
+  "intro.top": "The most upvoted links right now.",
+  "intro.ask": "Questions people ask the community.",
+  "intro.show": "People showing things they built.",
+  "points_one": "{n} point",
+  "points_other": "{n} points",
+  "comments_one": "{n} comment",
+  "comments_other": "{n} comments",
+  "by": "by {user}",
+  "empty": "No posts available right now.",
+  "updated": "Updated",
+  "language": "Language",
+  "disclaimer": "Unofficial reader. Not affiliated with Hacker News or Y Combinator.",
+  "source": "Source code"
+}
