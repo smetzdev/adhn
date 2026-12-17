@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import { locales } from '../../../i18n.config.mjs';
+import { useT } from '../../i18n';
+import { SECTIONS, sectionPath } from '../../lib/feed';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang!;
+const t = useT(lang);
+---
+
+<Base lang={lang} page="about/" title={`${t('about.title')} · ADHN`}>
+  <article class="prose">
+    <h1>{t('about.title')}</h1>
+    <p>{t('about.p1')}</p>
+    <p>{t('about.p2')}</p>
+    <p>{t('about.p3')}</p>
+
+    <h2>{t('about.sections')}</h2>
+    <dl class="sections-list">
+      {
+        SECTIONS.map((s) => (
+          <div>
+            <dt>
+              <a href={sectionPath(lang, s)}>{t(`section.${s}`)}</a>
+            </dt>
+            <dd>{t(`intro.${s}`)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <h2>{t('about.how')}</h2>
+    <ul>
+      {[1, 2, 3, 4, 5].map((i) => <li>{t(`about.how.${i}`)}</li>)}
+    </ul>
+
+    <h2>{t('about.good')}</h2>
+    <ul>
+      {[1, 2, 3].map((i) => <li>{t(`about.good.${i}`)}</li>)}
+    </ul>
+
+    <p class="cta">
+      <a class="button" href={sectionPath(lang, 'top')}>{t('about.cta')}</a>
+    </p>
+  </article>
+</Base>

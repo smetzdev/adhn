@@ -6,7 +6,7 @@ Not affiliated with Hacker News or Y Combinator.
 
 ## How it works
 
-A GitHub Action runs every 30 minutes. It fetches the top stories from the
+A GitHub Action runs every 6 hours. It fetches the top stories from the
 [official HN API](https://github.com/HackerNews/API), reads each linked article
 and the top comments, and asks [Groq](https://groq.com) for a one-sentence summary,
 a topic and a short summary of the discussion, in every supported language.
@@ -33,11 +33,19 @@ npm run dev     # fetches the feed, then starts the dev server
 npm run build   # builds the site into dist/ (run `npm run feed` first)
 ```
 
-## Adding a language
+## Contributing
 
-1. Copy `src/i18n/en.json` to `src/i18n/<code>.json` (for example `fr.json`) and translate it.
-2. Add the code to `locales` in `i18n.config.mjs`.
-3. Open a pull request.
+New languages are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md): it takes one
+translation file and one line of config.
+
+## Running your own copy
+
+1. Fork the repo and enable GitHub Pages with "GitHub Actions" as the source.
+2. Add the repository secret `GROQ_API_KEY`.
+3. Change `REPO_URL` in `src/lib/site.ts`.
+
+Note: GitHub pauses scheduled workflows in public repos after 60 days without
+commits. You'll get an email and can re-enable it with one click under *Actions*.
 
 ## License
 

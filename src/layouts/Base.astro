@@ -3,16 +3,21 @@ import '../styles/global.css';
 import { locales } from '../../i18n.config.mjs';
 import { useT, languageName } from '../i18n';
 import { SECTIONS, sectionPath, url, type Section } from '../lib/feed';
+import { REPO_URL } from '../lib/site';
 
 interface Props {
   lang: string;
-  section: Section;
-  updatedAt: string | null;
+  /** The current feed section, or undefined on other pages. */
+  section?: Section;
+  /** Path of the current page without language, for other pages (e.g. "about/"). */
+  page?: string;
+  title: string;
+  updatedAt?: string | null;
 }
 
-const { lang, section, updatedAt } = Astro.props;
+const { lang, section, page, title, updatedAt = null } = Astro.props;
 const t = useT(lang);
-const title = section === 'top' ? `ADHN · ${t('tagline')}` : `${t(`section.${section}`)} · ADHN`;
+const pathFor = (l: string) => (section ? sectionPath(l, section) : url(`${l}/${page ?? ''}`));
 ---
 
 <!doctype html>
@@ -23,18 +28,25 @@ const title = section === 'top' ? `ADHN · ${t('tagline')}` : `${t(`section.${se
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={t('tagline')} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
-    {locales.map((l) => <link rel="alternate" hreflang={l} href={sectionPath(l, section)} />)}
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={pathFor(l)} />)}
     <title>{title}</title>
   </head>
   <body>
+    <a class="skip-link" href="#main">{t('skip')}</a>
+
     <header class="site-header">
-      <a class="logo" href={sectionPath(lang, 'top')}>
-        <span class="logo-mark" aria-hidden="true">A</span>
-        <span>
-          <strong>ADHN</strong>
-          <small>{t('tagline')}</small>
-        </span>
-      </a>
+      <div class="header-row">
+        <a class="logo" href={sectionPath(lang, 'top')}>
+          <span class="logo-mark" aria-hidden="true">A</span>
+          <span>
+            <strong>ADHN</strong>
+            <small>{t('tagline')}</small>
+          </span>
+        </a>
+        <a class="about-link" href={url(`${lang}/about/`)} aria-current={page === 'about/' ? 'page' : undefined}>
+          {t('about.link')}
+        </a>
+      </div>
       <nav aria-label={t('nav.label')} class="tabs">
         {
           SECTIONS.map((s) => (
@@ -46,7 +58,7 @@ const title = section === 'top' ? `ADHN · ${t('tagline')}` : `${t(`section.${se
       </nav>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -54,7 +66,10 @@ const title = section === 'top' ? `ADHN · ${t('tagline')}` : `${t(`section.${se
       {
         updatedAt && (
           <p>
-            {t('updated')}: <time datetime={updatedAt} data-relative>{updatedAt.slice(0, 16).replace('T', ' ')} UTC</time>
+            {t('updated')}:{' '}
+            <time datetime={updatedAt} data-relative>
+              {updatedAt.slice(0, 16).replace('T', ' ')} UTC
+            </time>
           </p>
         )
       }
@@ -64,13 +79,17 @@ const title = section === 'top' ? `ADHN · ${t('tagline')}` : `${t(`section.${se
           locales.map((l, i) => (
             <>
               {i > 0 && ' · '}
-              <a href={sectionPath(l, section)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
+              <a href={pathFor(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
                 {languageName(l)}
               </a>
             </>
           ))
         }
       </p>
+      <p>
+        <a href={url(`${lang}/about/`)}>{t('about.link')}</a> · <a href={REPO_URL}>{t('source')}</a>
+      </p>
+      <p class="muted">{t('aiNote')}</p>
       <p class="muted">{t('disclaimer')}</p>
     </footer>
 

@@ -2,6 +2,9 @@
 :root {
   --orange: #ff6600;
   --orange-soft: #fff1e6;
+  /* Accessible variants: orange text on light backgrounds, text on orange surfaces. */
+  --orange-text: #b84a00;
+  --on-orange: #1f1d1a;
   --bg: #fbfaf8;
   --surface: #ffffff;
   --text: #1f1d1a;
@@ -26,6 +29,8 @@
   :root {
     --orange: #ff7a26;
     --orange-soft: #3a2414;
+    --orange-text: #ff7a26;
+    --on-orange: #161514;
     --bg: #161514;
     --surface: #201f1d;
     --text: #ece9e4;
@@ -92,6 +97,31 @@ main,
   padding: 0 1.25rem;
 }
 
+/* Screen-reader only / skip link */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
 /* Header */
 .site-header {
   padding-top: 1.75rem;
@@ -149,7 +179,119 @@ main,
 .tabs a[aria-current='page'] {
   background: var(--orange);
   border-color: var(--orange);
-  color: #fff;
+  color: var(--on-orange);
+  font-weight: 600;
+}
+
+/* Header link and welcome note */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.about-link {
+  flex: none;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-underline-offset: 3px;
+}
+
+.about-link:hover,
+.about-link[aria-current='page'] {
+  color: var(--orange-text);
+}
+
+.welcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  background: var(--orange-soft);
+}
+
+.welcome p {
+  margin: 0;
+  flex: 1;
+}
+
+.welcome a {
+  color: var(--orange-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.welcome-close {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 0.1rem 0.3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* About page */
+.prose {
+  max-width: 38rem;
+}
+
+.prose h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin: 0.5rem 0 1rem;
+}
+
+.prose h2 {
+  font-size: 1.2rem;
+  margin: 2rem 0 0.5rem;
+}
+
+.prose li {
+  margin: 0.35rem 0;
+}
+
+.sections-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.sections-list div {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.sections-list dt a {
+  font-weight: 600;
+  color: var(--orange-text);
+}
+
+.sections-list dd {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+}
+
+.cta {
+  margin-top: 2rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* Feed */
@@ -178,7 +320,7 @@ main,
 .rank {
   flex: none;
   width: 1.75rem;
-  color: var(--orange);
+  color: var(--orange-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -200,7 +342,7 @@ main,
 }
 
 .card-title a:hover {
-  color: var(--orange);
+  color: var(--orange-text);
 }
 
 .domain {
@@ -225,7 +367,7 @@ main,
 }
 
 .meta a:hover {
-  color: var(--orange);
+  color: var(--orange-text);
 }
 
 .empty {
@@ -294,7 +436,7 @@ main,
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--orange-soft);
-  color: var(--orange);
+  color: var(--orange-text);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -340,7 +482,7 @@ main,
   border: 1px solid var(--orange);
   border-radius: 999px;
   background: var(--orange-soft);
-  color: var(--orange);
+  color: var(--orange-text);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -404,31 +546,47 @@ main,
   width: 2.25rem;
   height: 2.25rem;
   margin: -0.35rem -0.4rem 0 0;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--muted);
   border-radius: 50%;
   background: none;
-  color: var(--border);
+  color: var(--muted);
+  opacity: 0.6;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.read-toggle:hover {
-  color: var(--muted);
-  border-color: var(--muted);
+.read-toggle:hover,
+.read-toggle:focus-visible {
+  opacity: 1;
 }
 
 .read-toggle[aria-pressed='true'] {
+  opacity: 1;
   background: var(--orange);
   border-color: var(--orange);
-  color: #fff;
+  color: var(--on-orange);
 }
 
 .card-body {
   flex: 1;
 }
 
-.card.is-read .card-body,
+/* Read posts: flatter and quieter, but still readable (no transparency, keeps contrast). */
+.card.is-read {
+  background: transparent;
+  border-style: dashed;
+}
+
+.card.is-read .card-title,
 .card.is-read .rank {
-  opacity: 0.45;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.card.is-read .tag {
+  background: none;
+  color: var(--muted);
+  padding-left: 0;
+  font-weight: 500;
 }
 
 .card.is-read .summary,
@@ -496,8 +654,14 @@ body.focus .card.current .card-title {
   font-size: 1.4rem;
 }
 
-body.focus .card.is-read .card-body {
-  opacity: 1;
+body.focus .card.is-read {
+  background: var(--surface);
+  border-style: solid;
+}
+
+body.focus .card.is-read .card-title {
+  color: var(--text);
+  font-weight: 600;
 }
 
 body.focus .card.is-read .summary,
@@ -537,7 +701,7 @@ body.focus.focus-done .done {
 .focus-bar .focus-next {
   background: var(--orange);
   border-color: var(--orange);
-  color: #fff;
+  color: var(--on-orange);
 }
 
 .focus-count {
@@ -589,12 +753,12 @@ body.focus.focus-done .done {
 }
 
 .site-footer a[aria-current='true'] {
-  color: var(--orange);
+  color: var(--orange-text);
   font-weight: 600;
 }
 
 .muted {
-  opacity: 0.8;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 480px) {

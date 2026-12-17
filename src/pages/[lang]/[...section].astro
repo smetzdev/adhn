@@ -4,7 +4,7 @@ import StoryCard from '../../components/StoryCard.astro';
 import { locales } from '../../../i18n.config.mjs';
 import { topics } from '../../../topics.config.mjs';
 import { useT } from '../../i18n';
-import { loadFeed, SECTIONS, type Section } from '../../lib/feed';
+import { loadFeed, SECTIONS, url, type Section } from '../../lib/feed';
 
 export function getStaticPaths() {
   return locales.flatMap((lang) =>
@@ -37,7 +37,21 @@ const strings = Object.fromEntries(
 );
 ---
 
-<Base lang={lang} section={section} updatedAt={feed.updatedAt}>
+<Base
+  lang={lang}
+  section={section}
+  updatedAt={feed.updatedAt}
+  title={section === 'top' ? `ADHN · ${t('tagline')}` : `${t(`section.${section}`)} · ADHN`}
+>
+  <h1 class="sr-only">{t(`section.${section}`)}</h1>
+
+  <aside class="welcome" hidden>
+    <p>
+      {t('intro.banner')} <a href={url(`${lang}/about/`)}>{t('intro.more')} →</a>
+    </p>
+    <button type="button" class="welcome-close" aria-label={t('intro.dismiss')} title={t('intro.dismiss')}>✕</button>
+  </aside>
+
   <p class="intro">{t(`intro.${section}`)}</p>
 
   {
@@ -108,4 +122,17 @@ const strings = Object.fromEntries(
 <script>
   import { initFeed } from '../../scripts/feed';
   initFeed();
+
+  // Welcome note for first-time visitors.
+  const WELCOME_KEY = 'adhn:welcome-dismissed';
+  const welcome = document.querySelector<HTMLElement>('.welcome');
+  if (welcome && !localStorage.getItem(WELCOME_KEY)) {
+    welcome.hidden = false;
+    const dismiss = () => {
+      localStorage.setItem(WELCOME_KEY, '1');
+      welcome.hidden = true;
+    };
+    welcome.querySelector('.welcome-close')!.addEventListener('click', dismiss);
+    welcome.querySelector('a')!.addEventListener('click', dismiss);
+  }
 </script>
