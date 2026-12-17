@@ -14,7 +14,10 @@ Summaries are cached, so each post is only summarized once. Then it builds a sta
 [Astro](https://astro.build) site and deploys it to GitHub Pages.
 
 The Action needs a repository secret `GROQ_API_KEY`. Without it, the site works
-without summaries. Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`).
+without summaries. Optional: a repository variable `GROQ_MODEL` (default `openai/gpt-oss-120b`).
+
+"Worth reading the comments" is only shown when the AI says so **and** a fixed rule agrees
+(at least 15 different commenters and reply chains at least 4 levels deep).
 
 ## Development
 

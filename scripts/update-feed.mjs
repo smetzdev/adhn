@@ -7,7 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { locales } from '../i18n.config.mjs';
 import { fetchArticle } from './lib/article.mjs';
 import { MODEL, RateLimitError, summarize } from './lib/groq.mjs';
-import { getItem, getStoryIds, getTopComments, isAlive } from './lib/hn.mjs';
+import { getItem, getStoryIds, getThreadStats, getTopComments, isAlive, isLively } from './lib/hn.mjs';
 import { countWords, htmlToText, readingMinutes } from './lib/text.mjs';
 
 const LIMIT = 25;
@@ -106,9 +106,11 @@ if (!process.env.GROQ_API_KEY) {
   let done = 0;
   for (const item of queue) {
     if (Date.now() - startedAt > BUDGET_MS) break;
-    const [{ content, minutes }, comments] = await Promise.all([
+    const hasComments = (item.descendants ?? 0) > 0;
+    const [{ content, minutes }, comments, stats] = await Promise.all([
       readContent(item),
-      (item.descendants ?? 0) > 0 ? getTopComments(item) : '',
+      hasComments ? getTopComments(item) : '',
+      hasComments ? getThreadStats(item.id) : null,
     ]);
     const story = toStory(item);
 
@@ -129,8 +131,12 @@ if (!process.env.GROQ_API_KEY) {
     }
     if (!result) continue;
 
+    // "Worth reading" only if the AI AND the rule-based check agree.
+    if (result.worth === 'high' && !isLively(stats)) result.worth = 'medium';
+
     cache[item.id] = {
       ...result,
+      thread: stats,
       readingMinutes: minutes ?? cache[item.id]?.readingMinutes ?? null,
       comments: item.descendants ?? 0,
       model: MODEL,

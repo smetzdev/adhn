@@ -43,3 +43,33 @@ export async function getTopComments(item, { count = 12, perComment = 600, maxCh
   }
   return out;
 }
+
+/**
+ * Rule-based signal for "are the comments worth reading?", independent of the AI:
+ * many different people AND real back-and-forth (deep reply chains).
+ * Uses the Algolia HN API, which returns the whole comment tree in one request.
+ */
+export async function getThreadStats(id) {
+  try {
+    const res = await fetch(`https://hn.algolia.com/api/v1/items/${id}`, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) return null;
+    const root = await res.json();
+    const authors = new Set();
+    let maxDepth = 0;
+    const walk = (node, depth) => {
+      for (const child of node.children ?? []) {
+        if (child.author) authors.add(child.author);
+        maxDepth = Math.max(maxDepth, depth);
+        walk(child, depth + 1);
+      }
+    };
+    walk(root, 1);
+    return { authors: authors.size, maxDepth };
+  } catch {
+    return null;
+  }
+}
+
+export const isLively = (stats) => !!stats && stats.authors >= 15 && stats.maxDepth >= 4;
